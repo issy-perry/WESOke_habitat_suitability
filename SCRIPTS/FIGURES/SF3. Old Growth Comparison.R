@@ -11,23 +11,22 @@ RSF_suit <- rast("./RESULTS/RSFs/ctmm_RSF_suitability_new.tif")
 predict_rast <- rast("./RESULTS/Occupancy/predict_raster.tif")
 forest_age <- rast("./DATA/Rasters/NEW/ForestAge.tif")
 
+# create outline of island
 TWI <- rast("./DATA/Rasters/TWI.tif")
 TWI <- project(TWI, "EPSG:4326")
 TWI <- ifel(TWI >= 2.7 & TWI <= 31, 1, TWI) # 94 = young forest
 RSF_LAND <- mask(RSF_suit[[2]], TWI)
 forest_age <- mask(forest_age, TWI)
 #plot(TEST)
-# get values (commenting out so it doesnt run)
-#max(RSF_LAND) # 867097
-#max(predict_rast) # 0.8927804
 
+# scale rasters by their maximum value
 RSF_LAND_scale <- RSF_LAND / 867097
-
 OM_pred_scale <- predict_rast / 0.8927804
 
+# determine the difference
 DIFF <- RSF_LAND_scale - OM_pred_scale
 
-
+# plot 
 COMP_plot <- ggplot() +
   geom_spatraster(data = DIFF) + 
   scale_fill_gradient2(
@@ -63,7 +62,7 @@ COMP_plot <- ggplot() +
 #plot(COMP_plot)
 
 
-
+# plot forest age across island
 forest_plot <- ggplot() +
   geom_spatraster(data = forest_age) + 
   scale_fill_gradient(
@@ -94,9 +93,11 @@ forest_plot <- ggplot() +
         plot.margin = unit(c(0.2,0.2,0.2,0.2), "cm")) +
   labs(title = "(b)") 
 
+# assemble plots
 ggarrange(COMP_plot, forest_plot,
           common.legend = FALSE,
           nrow = 1, ncol = 2)
 
+# save output
 ggsave("./FIGURES/Figure_S3.png", width = 8.5, height = 5.5, units = "in", 
        dpi = 300, bg = "transparent")
