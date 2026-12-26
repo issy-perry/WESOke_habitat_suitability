@@ -11,24 +11,21 @@ library(patchwork)
 RSF_suit <- rast("./RESULTS/RSFs/ctmm_RSF_suitability_new.tif")
 predict_rast <- rast("./RESULTS/Occupancy/predict_raster.tif")
 
+# create boundary of island for masking later
 TWI <- rast("./DATA/Rasters/TWI.tif")
 TWI <- project(TWI, "EPSG:4326")
 TWI <- ifel(TWI >= 2.7 & TWI <= 31, 1, TWI) # 94 = young forest
 RSF_LAND <- mask(RSF_suit[[2]], TWI)
 #plot(TEST)
-# get values (commenting out so it doesnt run)
-#max(RSF_LAND) # 867097
-#max(predict_rast) # 0.8927804
 
+# scale prediction rasters by their max values
 RSF_LAND_scale <- RSF_LAND / 867097
-
 OM_pred_scale <- predict_rast / 0.8927804
 
+# obtain predictive differences
 DIFF <- RSF_LAND_scale - OM_pred_scale
 
-
-
-
+# plot predicitve differences
 COMP_plot <- ggplot() +
   geom_spatraster(data = DIFF) + 
   scale_fill_gradient2(
@@ -36,7 +33,7 @@ COMP_plot <- ggplot() +
     mid = "#D2D2D2",     
     high = "#D0731A",   
     midpoint = 0, 
-    limits = c(-1,1),
+    limits = c(-1,1), 
     na.value = "transparent",
     name = "difference"
   ) +
@@ -64,10 +61,7 @@ COMP_plot <- ggplot() +
 #plot(COMP_plot)
 
 
-
-
-
-
+# plot rsf suitability predictions
 rsf_plot <- ggplot() +
   geom_spatraster(data = RSF_LAND_scale) + 
   scale_fill_gradient(
@@ -98,10 +92,7 @@ rsf_plot <- ggplot() +
         plot.margin = unit(c(0.2,0.2,0.2,0.2), "cm")) +
   labs(title = "(b)") 
 
-
-
-
-
+# plot habitat occupancy predictions
 occu_plot <- ggplot() +
   geom_spatraster(data = OM_pred_scale) + 
   scale_fill_gradient(
@@ -138,7 +129,7 @@ DATA <- do.call(rbind.data.frame, DATA)
 # pull coords
 DATA$OM_pred <- terra::extract(OM_pred_scale, DATA[,c("longitude", "latitude")], ID = FALSE)[,1]
 
-#3 manually creating bins because streamlining it is too much of a headache right now
+# manually creating bins because streamlining it is too much of a headache right now
 DATA_bins <- data.frame("0.05" = (sum(DATA$OM_pred >= 0 & DATA$OM_pred <= 0.05, na.rm = TRUE)/nrow(DATA)) * 100,
                         "0.1" = (sum(DATA$OM_pred >= 0.05 & DATA$OM_pred <= 0.1, na.rm = TRUE)/nrow(DATA)) *100,
                         "0.15" = (sum(DATA$OM_pred >= 0.1 & DATA$OM_pred <= 0.15, na.rm = TRUE)/nrow(DATA))*100,
@@ -165,7 +156,7 @@ DATA_bins <- data.frame("0.05" = (sum(DATA$OM_pred >= 0 & DATA$OM_pred <= 0.05, 
 colnames(DATA_bins) <- c("0.05", "0.1", "0.15", "0.2", "0.25", "0.3", "0.35", "0.4", "0.45", "0.5", "0.55",
                          "0.6", "0.65", "0.7", "0.75", "0.8", "0.85", "0.9", "0.95", "1")
 
-# pivot
+# pivot to be in the corre
 DATA_bins <- pivot_longer(
   DATA_bins,
   cols = everything(),
@@ -173,7 +164,7 @@ DATA_bins <- pivot_longer(
   values_to = "percentage_tel_bin"
 )
 
-
+# plot bins
 bins_plot <- ggplot() +
   geom_bar(data = DATA_bins, aes(x = bin, y = percentage_tel_bin), fill = "darkgray", stat = "identity") +
   labs(x = "", y = "Percentage", title = "") +
@@ -193,20 +184,20 @@ bins_plot <- ggplot() +
   labs(title = "(d)", x = "Habitat Occupancy Predictions") 
 
 
-# create patchwork layout
+# create layout
 layout_design <- "
   AAABBCC
   AAABBCC
   AAADDDD
 "
 
-# plot
+# assemble plots
 COMP_plot + rsf_plot + occu_plot + bins_plot + plot_layout(design = layout_design, heights = c(1, 1.5)) &   
   theme(plot.background = element_rect(fill = "transparent", color = NA), 
         panel.background = element_rect(fill = "transparent", color = NA),
         plot.title.position = "plot"
   )
 
-# save
+# save plot
 ggsave("./FIGURES/Figure_3.png", width = 8.5, height = 7.5, units = "in", 
        dpi = 300, bg = "transparent")
