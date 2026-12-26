@@ -3,10 +3,10 @@ library(flextable)
 # load data
 load("./DATA/Tel_data_all.rda")
 
-# manually creating df because it's being a pain 
+# manually creating df because extracting information in a more dynamic way is being difficult
 INFO <- data.frame(ID = names(DATA),
                    grid = c("grid vargas", # 33333
-                            "NA", # 35559 # but v close to panel i
+                            "NA", # 35559 # but very close to panel i
                             "NA", # 35560
                             "NA", # 35567
                             "NA", # 35568
