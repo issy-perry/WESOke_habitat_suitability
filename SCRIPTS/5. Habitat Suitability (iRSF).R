@@ -17,7 +17,7 @@ cut_block <- rast("./DATA/Rasters/NEW/RecentCutblock.tif")
 rugosity <- rast("./DATA/Rasters/NEW/TerrainRugosity.tif")
 canopy_height <- rast("./DATA/Rasters/NEW/MeanCanopyHeight.tif")
 
-# create a spatraster of the island of victoria
+# create a spatraster of the island
 water <- rast("./DATA/Rasters/DistanceToWaterFeature.tif")
 ISLAND <-  ifel(water >= 0 & water <= 6956.472, 1, water) #1 = island, anything else is not
 terra::plot(ISLAND)
