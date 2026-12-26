@@ -19,7 +19,7 @@ canopy_height <- rast("./DATA/Rasters/NEW/MeanCanopyHeight.tif")
 
 # create a spatraster of the island of victoria
 water <- rast("./DATA/Rasters/DistanceToWaterFeature.tif")
-ISLAND <-  ifel(water >= 0 & water <= 6956.472, 1, water) #1 = island, CHECK THAT 50 IS THE MAX
+ISLAND <-  ifel(water >= 0 & water <= 6956.472, 1, water) #1 = island, anything else is not
 terra::plot(ISLAND)
 ISLAND <- ifel(ISLAND == 1, 1, 0)
 ISLAND <- project(ISLAND, "EPSG:4326")
