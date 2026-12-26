@@ -11,20 +11,16 @@ library(patchwork)
 RSF_suit <- rast("./RESULTS/RSFs/ctmm_RSF_suitability_new.tif")
 predict_rast <- rast("./RESULTS/Occupancy/predict_raster.tif")
 
+# create boundary of island
 TWI <- rast("./DATA/Rasters/TWI.tif")
 TWI <- project(TWI, "EPSG:4326")
 TWI <- ifel(TWI >= 2.7 & TWI <= 31, 1, TWI) # 94 = young forest
 RSF_LAND <- mask(RSF_suit[[2]], TWI)
 #plot(TEST)
-# get values (commenting out so it doesnt run)
-#max(RSF_LAND) # 867097
-#max(predict_rast) # 0.8927804
 
+# scale predictive rasters by their max values
 RSF_LAND_scale <- RSF_LAND / 867097
-
 OM_pred_scale <- predict_rast / 0.8927804
-
-
 
 # load data
 load("./RESULTS/AKDEs/Other/AKDEs_all.rda")
@@ -34,7 +30,6 @@ load("./DATA/Tel_data_all.rda")
 DATA_1 <- DATA[c("33333","44444")] # vargas
 DATA_2 <- DATA[c("35559", "40910", "40911", "42512","42568","35560", "35560",
                  "35567","35568", "42514","42518","40912")] # grids 1 and 2
-
 
 # UDs
 AKDEs_1 <- AKDEs[c("33333","44444")] # vargas
@@ -78,6 +73,9 @@ for(i in 1:length(AKDEs_2)){
   UD_2_df <- rbind(UD_2_df, UD_sf)
 } # end of loop
 
+
+
+# get extents of data and crop rasters to them
 DATA_1 <- do.call(rbind.data.frame, DATA_1)
 DATA_1_sf <- st_as_sf(DATA_1, coords = c("longitude", "latitude"), 
                       crs = crs(OM_pred_scale))
@@ -92,8 +90,7 @@ COVER <- crop(OM_pred_scale,
               snap = "out")
 #COVER <- as.factor(LAND_crop)
 
-
-
+# plot vargas telemetry data with occupancy predictions
 telvargas_plot <- ggplot() +
   geom_spatraster(data = COVER) + 
   scale_fill_gradient(
@@ -145,7 +142,7 @@ telvargas_plot <- ggplot() +
 
 
 
-
+# get extents of data and crop rasters to them
 DATA_2 <- do.call(rbind.data.frame, DATA_2)
 DATA_2_sf <- st_as_sf(DATA_2, coords = c("longitude", "latitude"), 
                       crs = crs(OM_pred_scale))
@@ -160,7 +157,7 @@ COVER <- crop(OM_pred_scale,
               snap = "out")
 #COVER <- as.factor(LAND_crop)
 
-
+# plot other tel data and occupancy predictions
 tel2_plot <- ggplot() +
   geom_spatraster(data = COVER) + 
   scale_fill_gradient(
@@ -211,13 +208,12 @@ tel2_plot <- ggplot() +
       fill = c("white", "#404040"))) 
 
 
-
-
-
+# load coords for grids
 grid1 <- read.csv("./DATA/Raw_data/grid1_verified_detections_combined.csv")
 grid2 <- read.csv("./DATA/Raw_data/grid2_verified_detections_combined.csv")
 gridvargas <- read.csv("./DATA/Raw_data/aru_detections_vargas.csv")
 gridvargas <- gridvargas[!is.na(gridvargas$MANUAL.ID),]
+
 # rename columns and remove unnecessary ones so that they're consistent across dataframes
 gridvargas <- gridvargas %>%
   rename(latitude = Latitude,
@@ -229,20 +225,15 @@ grid1[c("IN_FILE","OFFSET")] <- NULL
 grid2[c("IN_FILE","OFFSET")] <- NULL
 gridvargas[c("X","IN.FILE","OFFSET","PART", "MANUAL.ID")] <- NULL
 
+# pull distinct coordinates for ARUs
 coords_1 <- grid1 %>%
   distinct(latitude, longitude, .keep_all = TRUE)
-
 coords_2 <- grid2 %>%
   distinct(latitude, longitude, .keep_all = TRUE)
-
 coords_vargas <- gridvargas %>%
   distinct(latitude, longitude, .keep_all = TRUE)
 
-
-#coords_grid_1_2 <- bind_rows(coords_1, coords_2)
-
-
-# grid vargas
+# convert to sf
 DATA_1_sf <- st_as_sf(coords_vargas, coords = c("longitude", "latitude"), 
                       crs = crs(RSF_LAND))
 DATA_2_sf <- st_as_sf(coords_1, coords = c("longitude", "latitude"), 
@@ -251,9 +242,7 @@ DATA_3_sf <- st_as_sf(coords_2, coords = c("longitude", "latitude"),
                       crs = crs(RSF_LAND))
 
 
-# grid vargas
-#DATA_1_sf <- st_as_sf(coords_vargas, coords = c("longitude", "latitude"), 
-#                      crs = crs(RSF_LAND))
+# get extents of data and crop rasters to them
 DATA_ext <- ext(DATA_1_sf)
 POLY <- as.polygons(DATA_ext, crs = "EPSG:4326") 
 # create a 4000 m buffer around the polygon (buffer ensures all points and UD boundaries are within the raster's boundary)
@@ -267,10 +256,10 @@ COVER <- crop(RSF_LAND_scale,
 
 
 
-# plot
+# plot grids with suitability predictions
 gridvargas_plot <- ggplot() +
   geom_spatraster(data = COVER, maxcell = 5e+07,
-                  alpha = 1) + # CHANGE CLASSIFICATION TO LAYER NAME
+                  alpha = 1) + 
   scale_fill_gradient(
     low = "#FFFAF1",#FFFDD1
     high= "#BD7208",
@@ -317,7 +306,7 @@ gridvargas_plot <- ggplot() +
 
 
 
-# grid vargas
+# get extents of data and crop rasters to them
 #DATA_sf <- st_as_sf(coords_1, coords = c("longitude", "latitude"), 
 #                    crs = crs(RSF_LAND))
 DATA_ext <- ext(DATA_2_sf)
@@ -333,10 +322,10 @@ COVER <- crop(RSF_LAND_scale,
 
 
 
-# plot
+# plot grids with suitability predictions
 grid1_plot <- ggplot() +
   geom_spatraster(data = COVER, maxcell = 5e+07,
-                  alpha = 1) + # CHANGE CLASSIFICATION TO LAYER NAME
+                  alpha = 1) +
   scale_fill_gradient(
     low = "#FFFAF1",#FFFDD1
     high= "#BD7208",
@@ -384,7 +373,7 @@ grid1_plot <- ggplot() +
 
 
 
-# grid vargas
+# get extents of data and crop rasters to them
 #DATA_sf <- st_as_sf(coords_1, coords = c("longitude", "latitude"), 
 #                    crs = crs(RSF_LAND))
 DATA_ext <- ext(DATA_3_sf)
@@ -399,10 +388,10 @@ COVER <- crop(RSF_LAND_scale,
 #COVER <- as.factor(LAND_crop)
 
 
-# plot
+# plot grids with suitability predictions
 grid2_plot <- ggplot() +
   geom_spatraster(data = COVER, maxcell = 5e+07,
-                  alpha = 1) + # CHANGE CLASSIFICATION TO LAYER NAME
+                  alpha = 1) + 
   scale_fill_gradient(
     low = "#FFFAF1",#FFFDD1
     high= "#BD7208",
@@ -453,6 +442,8 @@ grid2_plot <- ggplot() +
 layout_design <- "
   AB
 "
+
+# assembel tel plots together
 tel_overlay <- telvargas_plot + tel2_plot + plot_layout(design = layout_design, guides = "collect") &   
   theme(plot.background = element_rect(fill = "transparent", color = NA), 
         panel.background = element_rect(fill = "transparent", color = NA),
@@ -466,6 +457,7 @@ tel_overlay <- telvargas_plot + tel2_plot + plot_layout(design = layout_design, 
 layout_design <- "
   ABC
 "
+# assemble grid plots
 ARU_overlay <- gridvargas_plot + grid1_plot + grid2_plot + plot_layout(design = layout_design, guides = "collect") &   
   theme(plot.background = element_rect(fill = "transparent", color = NA), 
         panel.background = element_rect(fill = "transparent", color = NA),
@@ -477,9 +469,10 @@ ARU_overlay <- gridvargas_plot + grid1_plot + grid2_plot + plot_layout(design = 
 #          ncol = 1, nrow = 2,
 #          common.legend = FALSE)
 
+# assemble total plot
 ggarrange(tel_overlay, ARU_overlay,
           ncol = 1, nrow = 2)
 
-
+# save output
 ggsave("./FIGURES/Figure_4.png", width = 8.5, height = 6.5, units = "in", 
        dpi = 300, bg = "transparent")
