@@ -341,13 +341,13 @@ site1_2_plot <- ggplot() +
       text_col = "black",
       fill = c("white", "#404040"))) 
 
-
+# create layout
 layout_design <- "
   AAABB
   AAACC
 "
 
-# 3. Assemble them together
+# assemble plots
 ISLAND_plot + site1_2_plot + vargas_plot + plot_layout(design = layout_design, heights = c(1, 1.5)) &   
   theme(plot.background = element_rect(fill = "transparent", color = NA), 
         panel.background = element_rect(fill = "transparent", color = NA),
