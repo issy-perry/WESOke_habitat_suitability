@@ -117,7 +117,7 @@ RSF_extract$Animal <- "WESOKE"
 
 # remove cutblock columns
 #RSF_extract[c(4:6,13:15)] <- NULL
-
+# pivot and plot rsf estimates
 RSF_pivot <- RSF_extract %>% 
   select(Animal, contains("_low")) %>% 
   pivot_longer(cols = -c(Animal), names_to = "type", values_to = "low") %>% 
@@ -188,7 +188,7 @@ TEST <- data.frame(canopy_height_low = -0.9055,
                    Animal = "owl")
 # remove cutblock columns
 #OM_extract[c(4:6,13:15)] <- NULL
-
+# pivot and plot occupancy estimates
 OM_pivot <- TEST %>% 
   select(Animal, contains("_low")) %>% 
   pivot_longer(cols = -c(Animal), names_to = "type", values_to = "low") %>% 
@@ -220,9 +220,11 @@ OM_pivot <- TEST %>%
         plot.title = element_text(hjust = 0, size = 12, family = "sans", face = "bold")) +
   labs(y = NULL, x = "Posterior Estimates", title = "(b)") 
 
+# assemble together
 ggarrange(RSF_pivot, OM_pivot,
           ncol = 2, nrow = 1,
           common.legend = FALSE)
 
+# save plots
 ggsave("./FIGURES/Figure_2.png", width = 8.5, height = 5.5, units = "in", 
        dpi = 300, bg = "transparent")
