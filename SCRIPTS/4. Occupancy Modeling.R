@@ -7,7 +7,7 @@ library(lubridate)
 library(sf)
 
 # call previous data setup script to run
-source("./SCRIPTS/.R")
+source("./SCRIPTS/3. ARU Data Preparation.R")
 
 # set prior priors
 beta <- c(0.5, 0.25, 0.65, -0.15,-0.65, -0.75, -0.85) # intercept, canopy_height + forest_age + rugosity + dist_water + dist_road + cut_block
