@@ -84,18 +84,15 @@ TOTAL <- TOTAL %>%
   arrange(desc(row_number())) %>%
   distinct(aru_site_id, .keep_all = TRUE) # remove duplicates
 
+# remove unneccessary rows (just want a summary of ARUs)
+TOTAL[c("detection_time", "detected", "day", "tod", "easting", "northing","forest_age")] <- NULL 
 
-TOTAL[c("detection_time", "detected", "day", "tod", "easting", "northing","forest_age")] <- NULL # remove unneccessary rows (just want a summary of ARUs)
-
-
+# reorder columns and rows
 TOTAL <- TOTAL[order(TOTAL$grid, TOTAL$aru_site_id),]
-
 TOTAL <- TOTAL %>%
   relocate(grid, .before = aru_site_id)
-
 TOTAL <- TOTAL %>%
   relocate(visit, .after = end_date)
-
 
 
 # create table
